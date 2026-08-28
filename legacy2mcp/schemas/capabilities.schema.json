@@ -1,0 +1,120 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "legacy2mcp capabilities IR",
+  "type": "object",
+  "required": ["version", "capabilities"],
+  "properties": {
+    "version": { "const": "1.0" },
+    "capabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "module", "name", "description", "source", "inputs", "outputs", "logic", "sideEffects", "suggestedExposure", "exposureRationale", "integration", "risk", "confidence", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "module": { "type": "string" },
+          "name": { "type": "string" },
+          "description": { "type": "string", "description": "非技术人员能看懂的业务描述" },
+          "source": {
+            "type": "object",
+            "required": ["file", "lines", "symbol"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "lines": { "type": "string", "pattern": "^[0-9]+-[0-9]+$" },
+              "symbol": { "type": "string", "minLength": 1 }
+            }
+          },
+          "inputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "required", "meaning"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "enum": ["string", "number", "integer", "boolean", "array", "object"] },
+                "required": { "type": "boolean" },
+                "constraints": { "type": "string" },
+                "meaning": { "type": "string" }
+              }
+            }
+          },
+          "outputs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "type", "meaning"],
+              "properties": {
+                "name": { "type": "string" },
+                "type": { "type": "string" },
+                "meaning": { "type": "string" }
+              }
+            }
+          },
+          "logic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "text", "source"],
+              "properties": {
+                "kind": { "enum": ["validation", "branch", "permission", "error", "note"] },
+                "text": { "type": "string" },
+                "source": { "type": "string", "description": "file:lines" }
+              }
+            }
+          },
+          "sideEffects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "text"],
+              "properties": {
+                "kind": { "enum": ["db-write", "message", "external-call", "file", "none"] },
+                "text": { "type": "string" },
+                "source": { "type": "string" }
+              }
+            }
+          },
+          "flow": {
+            "type": "object",
+            "required": ["steps", "edges"],
+            "properties": {
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "label", "kind"],
+                  "properties": {
+                    "id": { "type": "string" },
+                    "label": { "type": "string" },
+                    "kind": { "enum": ["start", "end", "check", "action", "effect", "external"] },
+                    "source": { "type": "string" }
+                  }
+                }
+              },
+              "edges": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["from", "to"],
+                  "properties": {
+                    "from": { "type": "string" },
+                    "to": { "type": "string" },
+                    "label": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "suggestedExposure": { "enum": ["mcp-stdio", "mcp-http", "rest-openapi", "in-process"] },
+          "exposureRationale": { "type": "string", "minLength": 1 },
+          "integration": { "enum": ["in-process", "http", "cli", "db-readonly"] },
+          "risk": { "enum": ["read-only", "low-write", "high-write"] },
+          "confidence": { "enum": ["high", "medium", "low"] },
+          "status": { "enum": ["proposed", "approved", "rejected"] },
+          "notes": { "type": "string" }
+        }
+      }
+    }
+  }
+}

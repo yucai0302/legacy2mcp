@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>legacy2mcp · 改造评审</title>
+<style>
+:root{--bg:#f6f7f9;--panel:#fff;--ink:#1c2333;--ink2:#5b6474;--line:#e3e6ec;--brand:#2f6fed;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--chip:#eef2ff;--mono:ui-monospace,'Cascadia Code',Consolas,monospace}
+html[data-theme=dark]{--bg:#14171d;--panel:#1c212b;--ink:#e6e9f0;--ink2:#9aa3b2;--line:#2c3340;--brand:#5b8cff;--chip:#26304a}
+*{box-sizing:border-box;margin:0}
+body{font:14px/1.6 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px}
+header .sub{color:var(--ink2);font-size:12px}
+.sp{flex:1}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 14px;font-size:13px}
+button:hover{border-color:var(--brand)}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+main{display:flex;gap:14px;padding:14px 18px;align-items:flex-start}
+aside{width:230px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;position:sticky;top:64px;max-height:calc(100vh - 84px);overflow:auto}
+aside h3{font-size:12px;color:var(--ink2);margin:8px 0 6px;text-transform:uppercase;letter-spacing:.05em}
+.moditem{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px}
+.moditem:hover,.moditem.active{background:var(--chip)}
+.moditem .cnt{margin-left:auto;font-size:11px;color:var(--ink2)}
+#content{flex:1;min-width:0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card.rejected{opacity:.55}
+.card h2{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.b-read-only{background:#dcfce7;color:#166534}.b-low-write{background:#fef9c3;color:#854d0e}.b-high-write{background:#fee2e2;color:#991b1b}
+.b-high{background:#dcfce7;color:#166534}.b-medium{background:#fef9c3;color:#854d0e}.b-low{background:#fee2e2;color:#991b1b}
+.b-status{background:var(--chip);color:var(--brand)}
+.desc{color:var(--ink2);margin:6px 0 10px}
+.src{font-family:var(--mono);font-size:12px;background:var(--chip);border-radius:6px;padding:3px 8px;display:inline-block;margin-bottom:10px}
+h4{font-size:13px;margin:12px 0 6px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--bg);font-weight:600;font-size:12px;color:var(--ink2)}
+ul.logic{list-style:none;padding:0}
+ul.logic li{padding:5px 0 5px 20px;position:relative;border-bottom:1px dashed var(--line);font-size:13px}
+ul.logic li::before{content:attr(data-k);position:absolute;left:0;top:5px;font-size:10px;font-weight:700;color:var(--brand)}
+ul.logic li .ls{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.controls{display:flex;gap:8px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap}
+.controls select,.controls input[type=text]{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+.controls input[type=text]{min-width:200px;font-family:var(--mono)}
+.btn-ok.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn-no.on{background:var(--bad);color:#fff;border-color:var(--bad)}
+.flowbox{background:var(--bg);border-radius:10px;padding:10px;overflow-x:auto}
+.flowbox svg text{fill:var(--ink);font-size:12px}
+.flowbox svg .fl{fill:var(--ink2);font-size:11px}
+.modcard{display:flex;gap:12px;align-items:flex-start}
+.modcard input[type=checkbox]{width:18px;height:18px;margin-top:4px;accent-color:var(--brand)}
+.eps{font-family:var(--mono);font-size:11px;color:var(--ink2)}
+.stat{font-size:12px;color:var(--ink2)}
+.stat b{color:var(--ink)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 20px;border-radius:10px;font-size:13px;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+.toast.show{opacity:.95}
+.notes{font-size:12px;color:var(--warn);margin-top:8px}
+@media(max-width:900px){aside{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="ttl">legacy2mcp 改造评审</h1>
+  <span class="sub" id="sub"></span>
+  <div class="sp"></div>
+  <span class="stat" id="stats"></span>
+  <button id="themeBtn">🌓 主题</button>
+  <button class="primary" id="exportBtn"></button>
+</header>
+<main>
+  <aside id="side"></aside>
+  <div id="content"></div>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+window.__L2M__ = /*__L2M_DATA__*/{};
+</script>
+<script>
+(function(){
+const D = window.__L2M__, mode = D.mode;
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RISK = {'read-only':'只读','low-write':'低风险写','high-write':'高风险写'};
+const CONF = {high:'高置信',medium:'中置信',low:'低置信'};
+const LK = {validation:'校验',branch:'分支',permission:'权限',error:'异常',note:'说明'};
+const SE = {'db-write':'写库','message':'发消息','external-call':'外部调用','file':'文件','none':'无'};
+const EXP = {'mcp-stdio':'MCP stdio（本机试点）','mcp-http':'MCP HTTP（团队共享）','rest-openapi':'REST+OpenAPI（网关治理）','in-process':'进程内 tools'};
+const state = {decisions:{}};
+
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+$('#themeBtn').onclick=()=>{const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'':'dark'};
+
+function flowSVG(flow){
+  if(!flow||!flow.steps||!flow.steps.length)return'';
+  const W=640,RH=64,PAD=24,BW=240,BH=36;
+  const pos={},ys={};
+  flow.steps.forEach((s,i)=>{pos[s.id]={x:W/2-BW/2,y:PAD+i*RH};ys[s.id]=i});
+  const H=PAD*2+flow.steps.length*RH;
+  let edges='';
+  (flow.edges||[]).forEach(e=>{
+    const a=pos[e.from];let by;
+    if(a===undefined)return;
+    if(e.to&&String(e.to).indexOf('END')===0){by=H-PAD/2;}
+    else if(pos[e.to]){by=pos[e.to].y;}
+    else return;
+    const ay=a.y+BH;
+    const col=e.label&&/否|失败|非法|拒绝|异常/.test(e.label)?'#dc2626':'#94a3b8';
+    edges+='<path d="M'+(a.x+BW/2)+' '+ay+' C '+(a.x+BW/2)+' '+((ay+by)/2)+', '+(W/2)+' '+((ay+by)/2)+', '+(W/2)+' '+(by-4)+'" stroke="'+col+'" fill="none" stroke-width="1.5" marker-end="url(#arr)"/>'+
+      (e.label?'<text class="fl" x="'+(W/2+8)+'" y="'+((ay+by)/2)+'">'+esc(e.label)+'</text>':'');
+  });
+  let boxes='';
+  flow.steps.forEach(s=>{
+    const p=pos[s.id];
+    const fill=s.kind==='check'?'#fef9c3':(s.kind==='effect'?'#fee2e2':(s.kind==='external'?'#e0e7ff':'#dcfce7'));
+    boxes+='<rect x="'+p.x+'" y="'+p.y+'" width="'+BW+'" height="'+BH+'" rx="8" fill="'+fill+'" stroke="#94a3b8"/>'+
+      '<text x="'+(p.x+BW/2)+'" y="'+(p.y+22)+'" text-anchor="middle">'+esc(s.label)+'</text>'+
+      (s.source?'<text class="fl" x="'+(p.x+BW+8)+'" y="'+(p.y+22)+'">'+esc(s.source)+'</text>':'');
+  });
+  return '<div class="flowbox"><svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'"><defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#94a3b8"/></marker></defs>'+edges+boxes+'</svg></div>';
+}
+
+function ioTable(rows,isIn){
+  if(!rows||!rows.length)return'<p class="desc">无</p>';
+  let h='<table><tr><th>名称</th><th>类型</th>'+(isIn?'<th>必填</th><th>约束</th>':'')+'<th>业务含义</th></tr>';
+  rows.forEach(r=>{h+='<tr><td style="font-family:var(--mono)">'+esc(r.name)+'</td><td>'+esc(r.type)+'</td>'+
+    (isIn?'<td>'+(r.required?'是':'否')+'</td><td>'+esc(r.constraints||'')+'</td>':'')+'<td>'+esc(r.meaning)+'</td></tr>'});
+  return h+'</table>';
+}
+
+function capCard(c){
+  const st=state.decisions[c.id]||{decision:c.status||'proposed',exposure:c.suggestedExposure,toolName:'',comment:''};
+  state.decisions[c.id]=st;
+  const tn=st.toolName||c.id.replace(/-/g,'_');
+  let logic='';
+  (c.logic||[]).forEach(l=>{logic+='<li data-k="'+esc(LK[l.kind]||l.kind)+'">'+esc(l.text)+(l.source?' <span class="ls">'+esc(l.source)+'</span>':'')+'</li>'});
+  let ses='';
+  (c.sideEffects||[]).forEach(s=>{ses+='<li data-k="'+esc(SE[s.kind]||s.kind)+'">'+esc(s.text)+'</li>'});
+  let expOpts='';
+  Object.keys(EXP).forEach(k=>{expOpts+='<option value="'+k+'"'+(st.exposure===k?' selected':'')+'>'+EXP[k]+'</option>'});
+  return '<section class="card'+(st.decision==='rejected'?' rejected':'')+'" id="cap-'+esc(c.id)+'" data-module="'+esc(c.module)+'">'+
+    '<h2>'+esc(c.name)+
+      ' <span class="badge b-'+esc(c.risk)+'">'+esc(RISK[c.risk]||c.risk)+'</span>'+
+      ' <span class="badge b-'+esc(c.confidence)+'">'+esc(CONF[c.confidence]||c.confidence)+'</span>'+
+      ' <span class="badge b-status">'+esc(c.module)+'</span></h2>'+
+    '<p class="desc">'+esc(c.description)+'</p>'+
+    '<span class="src">📄 '+esc(c.source.file)+' : '+esc(c.source.lines||'')+' · '+esc(c.source.symbol)+'</span>'+
+    '<h4>输入</h4>'+ioTable(c.inputs,true)+
+    '<h4>输出</h4>'+ioTable(c.outputs,false)+
+    '<h4>判断逻辑</h4><ul class="logic">'+(logic||'<li data-k="—">无</li>')+'</ul>'+
+    '<h4>副作用</h4><ul class="logic">'+(ses||'<li data-k="—">无</li>')+'</ul>'+
+    (c.flow?'<h4>业务流程</h4>'+flowSVG(c.flow):'')+
+    '<h4>AI 建议</h4><p class="desc">暴露方式：<b>'+esc(EXP[c.suggestedExposure]||c.suggestedExposure)+'</b> —— '+esc(c.exposureRationale)+
+    '　调用路径：<b>'+esc(c.integration)+'</b></p>'+
+    (c.notes?'<p class="notes">⚠ '+esc(c.notes)+'</p>':'')+
+    '<div class="controls">'+
+      '<button class="btn-ok'+(st.decision==='approved'?' on':'')+'" data-act="approved" data-id="'+esc(c.id)+'">✓ 批准</button>'+
+      '<button class="btn-no'+(st.decision==='rejected'?' on':'')+'" data-act="rejected" data-id="'+esc(c.id)+'">✗ 打回</button>'+
+      '<label>暴露方式 <select data-id="'+esc(c.id)+'" class="expSel">'+expOpts+'</select></label>'+
+      '<input type="text" class="tnInput" data-id="'+esc(c.id)+'" value="'+esc(tn)+'" placeholder="tool 名（蛇形）">'+
+      '<input type="text" class="cmInput" data-id="'+esc(c.id)+'" value="'+esc(st.comment||'')+'" placeholder="备注/打回原因" style="font-family:inherit;min-width:160px">'+
+    '</div></section>';
+}
+
+function renderCapabilities(){
+  $('#sub').textContent='能力评审 —— 逐条批准/打回，确认暴露方式后导出改造计划';
+  $('#exportBtn').textContent='⬇ 导出改造计划 retrofit-plan.json';
+  const caps=D.data.capabilities||[];
+  const mods={};caps.forEach(c=>{(mods[c.module]=mods[c.module]||[]).push(c)});
+  let side='<h3>模块</h3><div class="moditem active" data-m="*">全部<span class="cnt">'+caps.length+'</span></div>';
+  Object.keys(mods).forEach(m=>{side+='<div class="moditem" data-m="'+esc(m)+'">'+esc(m)+'<span class="cnt">'+mods[m].length+'</span></div>'});
+  $('#side').innerHTML=side;
+  $('#content').innerHTML=caps.map(capCard).join('');
+  updateStats();
+  $('#side').addEventListener('click',e=>{const it=e.target.closest('.moditem');if(!it)return;
+    document.querySelectorAll('.moditem').forEach(x=>x.classList.remove('active'));it.classList.add('active');
+    const m=it.dataset.m;document.querySelectorAll('.card').forEach(cd=>{cd.style.display=(m==='*'||cd.dataset.module===m)?'':'none'})});
+  $('#content').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
+    const st=state.decisions[b.dataset.id];st.decision=b.dataset.act;
+    const card=b.closest('.card');
+    card.querySelectorAll('.btn-ok,.btn-no').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+    card.classList.toggle('rejected',st.decision==='rejected');updateStats()});
+  $('#content').addEventListener('change',e=>{
+    if(e.target.classList.contains('expSel'))state.decisions[e.target.dataset.id].exposure=e.target.value;
+    if(e.target.classList.contains('tnInput'))state.decisions[e.target.dataset.id].toolName=e.target.value.trim();
+    if(e.target.classList.contains('cmInput'))state.decisions[e.target.dataset.id].comment=e.target.value;
+  });
+  $('#exportBtn').onclick=exportPlan;
+}
+
+function updateStats(){
+  if(mode!=='capabilities')return;
+  const ds=Object.values(state.decisions);
+  const a=ds.filter(d=>d.decision==='approved').length,r=ds.filter(d=>d.decision==='rejected').length;
+  $('#stats').innerHTML='批准 <b>'+a+'</b> · 打回 <b>'+r+'</b> · 待定 <b>'+(ds.length-a-r)+'</b>';
+}
+
+function download(name,obj){
+  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  toast('已导出 '+name+' —— 请保存到仓库的 .legacy2mcp/ 目录');
+}
+
+function exportPlan(){
+  const decisions=Object.keys(state.decisions).map(id=>{const d=state.decisions[id];
+    return Object.assign({capabilityId:id,decision:d.decision==='proposed'?'rejected':d.decision,exposure:d.exposure,
+      toolName:(d.toolName||id.replace(/-/g,'_')),comment:d.comment||''})});
+  if(!decisions.some(d=>d.decision==='approved')){toast('还没有批准任何能力');return}
+  download('retrofit-plan.json',{version:'1.0',
+    project:{name:D.projectName||'legacy-system',defaultExposure:'mcp-stdio',language:'python'},
+    decisions:decisions,capabilitiesSnapshot:D.data});
+}
+
+function renderMap(){
+  $('#sub').textContent='模块地图 —— 勾选本次要改造的模块（建议首期 1~3 个），然后导出';
+  $('#exportBtn').textContent='⬇ 导出模块选择 module-map.json';
+  const mods=D.data.modules||[];
+  $('#side').innerHTML='<h3>说明</h3><p style="font-size:12px;color:var(--ink2)">勾选的模块将进入能力抽取阶段。首期建议只选 1~3 个最核心、读多写少的模块试点。</p>';
+  $('#content').innerHTML=mods.map(m=>{
+    let eps='';(m.entryPoints||[]).slice(0,6).forEach(e=>{eps+='<div class="eps">['+esc(e.kind)+'] '+esc(e.label)+(e.source?' · '+esc(e.source):'')+'</div>'});
+    return '<section class="card"><div class="modcard"><input type="checkbox" data-id="'+esc(m.id)+'"'+(m.selected?' checked':'')+'>'+
+      '<div style="flex:1"><h2>'+esc(m.name)+' <span class="badge b-status">'+esc(m.id)+'</span>'+
+      (m.size?' <span class="badge b-status">'+esc(m.size.files||0)+' 文件 / ~'+esc(m.size.loc||0)+' 行</span>':'')+'</h2>'+
+      '<p class="desc">'+esc(m.responsibility)+'</p>'+
+      '<div class="eps">📁 '+esc(m.path)+(m.dependsOn&&m.dependsOn.length?' · 依赖: '+esc(m.dependsOn.join(', ')):'')+'</div>'+eps+
+      '</div></div></section>'});
+  $('#stats').innerHTML='共 <b>'+mods.length+'</b> 个模块';
+  $('#content').addEventListener('change',e=>{const cb=e.target.closest('input[type=checkbox]');if(!cb)return;
+    mods.forEach(m=>{if(m.id===cb.dataset.id)m.selected=cb.checked});
+    const n=mods.filter(m=>m.selected).length;
+    $('#stats').innerHTML='共 <b>'+mods.length+'</b> 个模块 · 已选 <b>'+n+'</b>'});
+  $('#exportBtn').onclick=()=>{
+    if(!mods.some(m=>m.selected)){toast('还没有勾选任何模块');return}
+    download('module-map.json',D.data)};
+}
+
+if(mode==='map')renderMap();else renderCapabilities();
+})();
+</script>
+</body>
+</html>

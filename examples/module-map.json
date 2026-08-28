@@ -1,0 +1,33 @@
+{
+  "version": "1.0",
+  "repo": { "name": "acme-erp", "root": "C:/repos/acme-erp", "description": "某企业自研 ERP 系统（Spring Boot + MyBatis）" },
+  "modules": [
+    {
+      "id": "order-center",
+      "name": "订单中心",
+      "path": "src/main/java/com/acme/order",
+      "responsibility": "管理销售订单的创建、查询、审批与状态流转，是业务最核心的模块。",
+      "domain": "销售",
+      "entryPoints": [
+        { "kind": "http", "label": "GET /orders/{id} 查询订单", "source": "OrderController.java:8" },
+        { "kind": "http", "label": "POST /orders/{id}/approve 审批订单", "source": "OrderController.java:10" }
+      ],
+      "dependsOn": ["stock-center"],
+      "size": { "files": 12, "loc": 1800 },
+      "selected": true
+    },
+    {
+      "id": "stock-center",
+      "name": "库存中心",
+      "path": "src/main/java/com/acme/stock",
+      "responsibility": "维护商品库存数量，每日凌晨与 WMS 系统对账同步。",
+      "domain": "仓储",
+      "entryPoints": [
+        { "kind": "job", "label": "每日 02:00 库存同步任务", "source": "StockJob.java:5" }
+      ],
+      "dependsOn": [],
+      "size": { "files": 6, "loc": 900 },
+      "selected": false
+    }
+  ]
+}

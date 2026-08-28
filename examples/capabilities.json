@@ -1,0 +1,89 @@
+{
+  "version": "1.0",
+  "capabilities": [
+    {
+      "id": "query-order-detail",
+      "module": "order-center",
+      "name": "查询订单详情",
+      "description": "按订单号查询订单的完整信息，包括商品明细、金额、当前状态和审批记录。客服和运营日常高频使用。",
+      "source": { "file": "src/main/java/com/acme/order/OrderController.java", "lines": "8-9", "symbol": "OrderController.query" },
+      "inputs": [
+        { "name": "orderId", "type": "string", "required": true, "constraints": "非空，16 位订单号", "meaning": "要查询的订单编号" }
+      ],
+      "outputs": [
+        { "name": "order", "type": "OrderDTO", "meaning": "订单主信息（含明细行与状态）" }
+      ],
+      "logic": [
+        { "kind": "validation", "text": "orderId 为空时直接返回参数错误", "source": "OrderService.java:91" },
+        { "kind": "error", "text": "订单不存在返回 ORDER_NOT_FOUND", "source": "OrderService.java:95" },
+        { "kind": "permission", "text": "按数据权限过滤：只能查本部门的订单", "source": "OrderService.java:97" }
+      ],
+      "sideEffects": [
+        { "kind": "none", "text": "纯查询，无副作用" }
+      ],
+      "flow": {
+        "steps": [
+          { "id": "s1", "label": "校验订单号非空", "kind": "check", "source": "OrderService.java:91" },
+          { "id": "s2", "label": "按部门数据权限过滤", "kind": "check", "source": "OrderService.java:97" },
+          { "id": "s3", "label": "组装订单 DTO 返回", "kind": "action", "source": "OrderService.java:103" }
+        ],
+        "edges": [
+          { "from": "s1", "to": "s2", "label": "通过" },
+          { "from": "s1", "to": "END_FAIL", "label": "非法" },
+          { "from": "s2", "to": "s3", "label": "通过" }
+        ]
+      },
+      "suggestedExposure": "mcp-stdio",
+      "exposureRationale": "试点期单机验证，只读查询风险最低，stdio 最快闭环。",
+      "integration": "http",
+      "risk": "read-only",
+      "confidence": "high",
+      "status": "proposed",
+      "notes": ""
+    },
+    {
+      "id": "approve-order",
+      "module": "order-center",
+      "name": "审批订单",
+      "description": "对待审批状态的订单执行审批通过操作，审批后订单进入履约流程并扣减库存。属于高风险写操作。",
+      "source": { "file": "src/main/java/com/acme/order/OrderController.java", "lines": "10-11", "symbol": "OrderController.approve" },
+      "inputs": [
+        { "name": "orderId", "type": "string", "required": true, "constraints": "非空", "meaning": "待审批订单号" },
+        { "name": "comment", "type": "string", "required": false, "meaning": "审批意见" }
+      ],
+      "outputs": [
+        { "name": "success", "type": "boolean", "meaning": "审批是否成功" }
+      ],
+      "logic": [
+        { "kind": "validation", "text": "只有 PENDING 状态的订单可审批，否则抛状态异常", "source": "OrderService.java:150" },
+        { "kind": "branch", "text": "金额超过 5 万元需主管角色才能通过", "source": "OrderService.java:155" },
+        { "kind": "permission", "text": "要求 approver 角色，拦截器统一校验", "source": "AuthInterceptor.java:34" }
+      ],
+      "sideEffects": [
+        { "kind": "db-write", "text": "更新订单状态为 APPROVED，写审批记录表", "source": "OrderService.java:160" },
+        { "kind": "message", "text": "发送订单审批通过 MQ 消息，触发履约", "source": "OrderService.java:166" }
+      ],
+      "flow": {
+        "steps": [
+          { "id": "s1", "label": "校验订单为待审批状态", "kind": "check", "source": "OrderService.java:150" },
+          { "id": "s2", "label": "金额>5万？校验主管角色", "kind": "check", "source": "OrderService.java:155" },
+          { "id": "s3", "label": "更新订单状态+写审批记录", "kind": "effect", "source": "OrderService.java:160" },
+          { "id": "s4", "label": "发 MQ 触发履约", "kind": "external", "source": "OrderService.java:166" }
+        ],
+        "edges": [
+          { "from": "s1", "to": "s2", "label": "通过" },
+          { "from": "s1", "to": "END_FAIL", "label": "状态非法" },
+          { "from": "s2", "to": "s3", "label": "通过" },
+          { "from": "s3", "to": "s4" }
+        ]
+      },
+      "suggestedExposure": "mcp-http",
+      "exposureRationale": "高风险写操作，建议走可审计的 HTTP 服务形态并保留审批日志。",
+      "integration": "http",
+      "risk": "high-write",
+      "confidence": "medium",
+      "status": "proposed",
+      "notes": "权限规则在拦截器里，未见全貌，Review 时请确认审批权限模型。"
+    }
+  ]
+}

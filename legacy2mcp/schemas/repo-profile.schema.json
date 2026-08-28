@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "legacy2mcp repo profile（repo_scan.py 输出）",
+  "type": "object",
+  "required": ["root", "generatedAt", "languages", "frameworks", "entryPoints", "scale", "strategy"],
+  "properties": {
+    "root": { "type": "string" },
+    "generatedAt": { "type": "string" },
+    "languages": { "type": "object", "additionalProperties": { "type": "integer" } },
+    "frameworks": { "type": "array", "items": { "type": "string" } },
+    "buildSystems": { "type": "array", "items": { "type": "string" } },
+    "entryPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "file", "label"],
+        "properties": {
+          "kind": { "enum": ["http", "job", "cli", "message", "service"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "label": { "type": "string" }
+        }
+      }
+    },
+    "topDirs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "files": { "type": "integer" },
+          "loc": { "type": "integer" }
+        }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "properties": {
+        "files": { "type": "integer" },
+        "loc": { "type": "integer" }
+      }
+    },
+    "strategy": { "enum": ["module-first", "standard"] }
+  }
+}

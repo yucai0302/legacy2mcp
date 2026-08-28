@@ -1,0 +1,1 @@
+mcp[cli]>=1.2.0,<2  # FastMCP API；mcp 2.x 已改名为 MCPServer，暂不兼容
