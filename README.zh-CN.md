@@ -87,6 +87,16 @@ install.sh / install.ps1
 
 都不装也能走完全流程（内置零依赖扫描器 + grep 兜底）。详见 `legacy2mcp/references/code-understanding.md`。
 
+## 图示举例（by codex，按照顺序执行）
+<img width="1691" height="943" alt="35abbaa422ef6c3605fdb8ea71e393ed" src="https://github.com/user-attachments/assets/7ef4ae96-fe96-46ff-98a3-631f7fafea4c" />
+<img width="1691" height="943" alt="8149e103ee4f7492dcbd8eeb7c8ae62c" src="https://github.com/user-attachments/assets/f0d55d93-b1aa-42c0-bfc5-b2f3f2f11370" />
+<img width="1691" height="943" alt="8de1fcd0f61be11426610283dab4c541" src="https://github.com/user-attachments/assets/232db3b1-bfd8-4055-aa71-459d73fb4b71" />
+<img width="1691" height="943" alt="46c241a1ee7796ad0d3b5f8396d9bc1b" src="https://github.com/user-attachments/assets/e009263b-4ab9-4f2f-826a-06aacfc4e1fe" />
+<img width="1691" height="943" alt="584ea1290e89b8ef6df7530d1c5473c7" src="https://github.com/user-attachments/assets/caf57fca-fbc8-4fc5-8670-179aafa0cac0" />
+<img width="1691" height="943" alt="527efba26f2ae29be13380909fac1579" src="https://github.com/user-attachments/assets/d4d71cda-6a3b-4dff-aee8-7bb3f38d96b5" />
+
+
+
 ## License
 
 MIT
