@@ -121,8 +121,8 @@ def check_capabilities(data):
             diags.append(diag("L2M-E211", subj, f"非法 integration: {c['integration']}",
                               [f"改为 {'/'.join(sorted(INTEGRATIONS))} 之一"]))
         if c.get("risk") == "high-write" and not any(
-                s.get("kind") == "db-write" for s in (c.get("sideEffects") or [])):
-            diags.append(diag("L2M-W202", subj, "标了 high-write 但 sideEffects 没有 db-write 记录",
+                s.get("kind") in ("db-write", "file") for s in (c.get("sideEffects") or [])):
+            diags.append(diag("L2M-W202", subj, "标了 high-write 但 sideEffects 没有 db-write/file 记录",
                               ["在 sideEffects 补充写操作明细，或下调 risk"]))
         if c.get("confidence") == "low" and not c.get("notes"):
             diags.append(diag("L2M-W203", subj, "confidence=low 但没有 notes 说明疑点",
