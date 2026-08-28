@@ -87,6 +87,15 @@ install.sh / install.ps1
 
 The pipeline works end-to-end without any of them (built-in zero-dependency scanner + grep fallback). See `legacy2mcp/references/code-understanding.md`.
 
+## Illustrative example (by codex; executed in sequence)
+<img width="1691" height="943" alt="35abbaa422ef6c3605fdb8ea71e393ed" src="https://github.com/user-attachments/assets/d5733c1c-0e04-4e4f-b333-de223501a969" />
+<img width="1691" height="943" alt="8149e103ee4f7492dcbd8eeb7c8ae62c" src="https://github.com/user-attachments/assets/a1e7e61d-af7d-4485-b9c6-15a07d0fdffd" />
+<img width="1691" height="943" alt="8de1fcd0f61be11426610283dab4c541" src="https://github.com/user-attachments/assets/0e02d5f9-43a0-4449-828f-dcbcd2777ed5" />
+<img width="1691" height="943" alt="46c241a1ee7796ad0d3b5f8396d9bc1b" src="https://github.com/user-attachments/assets/9174f418-7b13-4ed7-a8bd-12adffeeb289" />
+<img width="1691" height="943" alt="584ea1290e89b8ef6df7530d1c5473c7" src="https://github.com/user-attachments/assets/6e4c2d9a-93ee-4b24-864c-f988b0d8fe8e" />
+<img width="1691" height="943" alt="527efba26f2ae29be13380909fac1579" src="https://github.com/user-attachments/assets/8c473f06-d761-4d00-840d-b5323209738a" />
+
+
 ## License
 
 MIT
