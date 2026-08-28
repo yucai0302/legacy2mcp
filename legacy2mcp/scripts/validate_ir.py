@@ -120,6 +120,12 @@ def check_capabilities(data):
         if c.get("integration") and c["integration"] not in INTEGRATIONS:
             diags.append(diag("L2M-E211", subj, f"非法 integration: {c['integration']}",
                               [f"改为 {'/'.join(sorted(INTEGRATIONS))} 之一"]))
+        if c.get("integration") == "http":
+            http = c.get("http") or {}
+            if not (http.get("method") and http.get("path")):
+                diags.append(diag("L2M-W204", subj,
+                                  "integration=http 但缺少 http.method/path 明细，生成器只能产出 TODO 桩",
+                                  ["从路由注解补 http: {method, path}，生成器即可产出具体 client"]))
         if c.get("risk") == "high-write" and not any(
                 s.get("kind") in ("db-write", "file") for s in (c.get("sideEffects") or [])):
             diags.append(diag("L2M-W202", subj, "标了 high-write 但 sideEffects 没有 db-write/file 记录",

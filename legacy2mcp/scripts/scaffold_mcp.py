@@ -67,13 +67,38 @@ def py_adapter_fn(cap, tool_name):
     integ = cap["integration"]
     cid = cap["id"]
     if integ == "http":
-        body = (f'    # TODO({cid}): 填遗留系统内部接口地址与鉴权方式\n'
-                f'    url = BASE_URL + "/TODO-{cid}"\n'
-                f'    payload = {{k: v for k, v in locals().items() if v is not None}}\n'
-                f'    req = urllib.request.Request(url, data=json.dumps(payload).encode(),\n'
-                f'                                 headers={{"Content-Type": "application/json"}})\n'
-                f'    with urllib.request.urlopen(req, timeout=30) as resp:\n'
-                f'        return json.loads(resp.read().decode())\n')
+        http = cap.get("http") or {}
+        method = (http.get("method") or "").upper()
+        path = http.get("path") or ""
+        if method and path:
+            # IR 带了 HTTP 明细：生成具体 client，只剩地址/鉴权两个 TODO
+            path_params = re.findall(r"\{(\w+)\}", path)
+            rest_args = [snake(i["name"]) for i in cap.get("inputs", []) if snake(i["name"]) not in path_params]
+            url_expr = f'BASE_URL + f"{path}"' if path_params else f'BASE_URL + "{path}"'
+            lines = [f"    url = {url_expr}"]
+            if method in ("GET", "DELETE"):
+                if rest_args:
+                    d = "{" + ", ".join(f'"{a}": {a}' for a in rest_args) + "}"
+                    lines.append(f"    params = {{k: v for k, v in {d}.items() if v is not None}}")
+                    lines.append("    if params:")
+                    lines.append('        url += "?" + urllib.parse.urlencode(params)')
+                lines.append(f'    req = urllib.request.Request(url, method="{method}", headers=_auth_headers())')
+            else:
+                d = "{" + ", ".join(f'"{a}": {a}' for a in rest_args) + "}"
+                lines.append(f"    payload = {{k: v for k, v in {d}.items() if v is not None}}")
+                lines.append(f'    req = urllib.request.Request(url, method="{method}",')
+                lines.append("                                 data=json.dumps(payload).encode(), headers=_auth_headers())")
+            lines.append("    with urllib.request.urlopen(req, timeout=30) as resp:")
+            lines.append("        return json.loads(resp.read().decode())")
+            body = "\n".join(lines) + "\n"
+        else:
+            body = (f'    # TODO({cid}): 填遗留系统内部接口地址与鉴权方式\n'
+                    f'    url = BASE_URL + "/TODO-{cid}"\n'
+                    f'    payload = {{k: v for k, v in locals().items() if v is not None}}\n'
+                    f'    req = urllib.request.Request(url, data=json.dumps(payload).encode(),\n'
+                    f'                                 headers={{"Content-Type": "application/json"}})\n'
+                    f'    with urllib.request.urlopen(req, timeout=30) as resp:\n'
+                    f'        return json.loads(resp.read().decode())\n')
     elif integ == "cli":
         body = (f'    # TODO({cid}): 填遗留系统 CLI 的真实路径与参数格式\n'
                 f'    cmd = ["TODO-{cid}", "--json"]\n'
@@ -126,15 +151,28 @@ def gen_python(plan, caps, outdir):
     with open(os.path.join(outdir, "adapters", "__init__.py"), "w", encoding="utf-8") as f:
         f.write("")
     for m, items in mods.items():
+        env_prefix = re.sub(r"[^A-Z0-9]+", "_", plan["project"]["name"].upper()).strip("_") or "LEGACY"
         code = ['"""适配层：把 tool 调用翻译成对遗留系统的真实调用。',
                 '',
-                '连接信息全是 TODO(<capability-id>) 占位 —— 填完才能真实联调。',
+                '只剩两个连接信息要填（环境变量或改下面的默认值）：',
+                f'  {env_prefix}_BASE_URL —— 遗留系统地址',
+                f'  {env_prefix}_TOKEN    —— 访问令牌（先调系统登录接口获取）',
                 '"""',
                 'import json',
+                'import os',
                 'import subprocess',
+                'import urllib.parse',
                 'import urllib.request',
                 '',
-                'BASE_URL = "http://TODO-legacy-system-host"  # TODO: 填遗留系统地址',
+                f'BASE_URL = os.environ.get("{env_prefix}_BASE_URL", "http://localhost:8000")  # TODO: 确认遗留系统地址',
+                f'TOKEN = os.environ.get("{env_prefix}_TOKEN", "")  # TODO: 调登录接口获取（如 POST /api/auth/login）',
+                '',
+                '',
+                'def _auth_headers():',
+                '    h = {"Content-Type": "application/json"}',
+                '    if TOKEN:',
+                '        h["Authorization"] = f"Bearer {TOKEN}"',
+                '    return h',
                 '', '']
         for cap, dn in items:
             code.append(py_adapter_fn(cap, dn["toolName"]))
