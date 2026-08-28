@@ -6,10 +6,27 @@
 
 An Agent Skill that plugs into mainstream coding agents (Claude Code / Codex / OpenCode / CodeBuddy / Cursor / Trae / Qoder …). It reads a legacy repository, understands business functions **module by module**, produces a visual review page where every finding carries its source-code provenance, and — after human approval — generates a standalone MCP adapter project.
 
+## Pipeline
+
+```mermaid
+flowchart LR
+    P0["🔍 P0 Survey<br/>repo_scan.py"] --> P1["🗺️ P1 Module Map<br/>module-map.json"]
+    P1 --> G1{"👤 Gate 1<br/>pick module scope"}
+    G1 -- rejected --> P1
+    G1 -- approved --> P2["📑 P2 Extract Capabilities<br/>capabilities.json<br/>APIs / IO / logic / flows<br/>+ source citations"]
+    P2 --> P3["✅ P3 Visual Review<br/>review.html"]
+    P3 --> G2{"👤 Gate 2<br/>approve capabilities<br/>+ exposure mode"}
+    G2 -- rejected --> P2
+    G2 -- approved --> P4["⚙️ P4 Generate<br/>mcp-adapter/"]
+    P4 --> P5["🧪 P5 Verify<br/>selftest + delivery report"]
+    P5 --> DONE(["🚀 Delivered"])
+
+    style G1 fill:#fff3cd,stroke:#d4a017
+    style G2 fill:#fff3cd,stroke:#d4a017
+    style DONE fill:#d4edda,stroke:#28a745
 ```
-Survey → Module Map (human picks scope) → Capability Extraction (APIs / IO / logic / flows)
-       → Visual Review (human approves) → Generate MCP Server → Verify & Deliver
-```
+
+Two human gates (yellow diamonds): **module scope** and **capability list + exposure mode**. Nothing gets generated before both are confirmed.
 
 ## Why
 

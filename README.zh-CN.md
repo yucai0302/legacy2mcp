@@ -6,9 +6,27 @@
 
 一个装进主流 coding agent（Claude Code / Codex / OpenCode / CodeBuddy / Cursor / Trae / Qoder …）的 Agent Skill：它读取遗留项目仓库，**分模块**理解业务功能，产出带源码出处的可视化评审页，人类确认后自动生成独立的 MCP 适配层项目。
 
+## 流水线
+
+```mermaid
+flowchart LR
+    P0["🔍 P0 勘察<br/>repo_scan.py"] --> P1["🗺️ P1 模块地图<br/>module-map.json"]
+    P1 --> G1{"👤 人工闸门①<br/>勾选改造范围"}
+    G1 -- 打回 --> P1
+    G1 -- 批准 --> P2["📑 P2 能力抽取<br/>capabilities.json<br/>接口 / IO / 判断逻辑 / 业务流<br/>+ 源码出处"]
+    P2 --> P3["✅ P3 可视化评审<br/>review.html"]
+    P3 --> G2{"👤 人工闸门②<br/>批准能力清单<br/>+ 暴露方式"}
+    G2 -- 打回 --> P2
+    G2 -- 批准 --> P4["⚙️ P4 生成<br/>mcp-adapter/"]
+    P4 --> P5["🧪 P5 验证<br/>自检 + 交付报告"]
+    P5 --> DONE(["🚀 交付"])
+
+    style G1 fill:#fff3cd,stroke:#d4a017
+    style G2 fill:#fff3cd,stroke:#d4a017
+    style DONE fill:#d4edda,stroke:#28a745
 ```
-勘察 → 模块地图(人选范围) → 能力抽取(接口/IO/判断逻辑/业务流) → 可视化Review(人批准) → 生成MCP Server → 验证交付
-```
+
+两个人工闸门（黄色菱形）：**模块范围**、**能力清单 + 暴露方式**。未经确认，不生成任何代码。
 
 ## 为什么
 
