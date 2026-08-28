@@ -65,11 +65,23 @@ def main():
     with open(candidate, "w", encoding="utf-8") as f:
         f.write(html)
     # 原子替换：只有完整写完的候选文件才替换目标（仿 archify last-good）
-    os.replace(candidate, args.out)
+    # Windows 下目标文件可能被预览面板/浏览器占用，降级写入 .new 并给出诊断
+    final_out = args.out
+    lock_warn = None
+    try:
+        os.replace(candidate, args.out)
+    except PermissionError:
+        final_out = args.out + ".new"
+        os.replace(candidate, final_out)
+        lock_warn = {"code": "L2M-W401", "subject": args.out,
+                     "message": "目标文件被占用（可能正在预览中打开），已写入 .new 文件",
+                     "supportedFixes": ["关闭预览后重跑渲染；或直接使用 .new 文件"]}
 
-    size_kb = os.path.getsize(args.out) // 1024
-    result = {"ok": True, "out": os.path.abspath(args.out), "mode": args.mode, "sizeKB": size_kb,
+    size_kb = os.path.getsize(final_out) // 1024
+    result = {"ok": True, "out": os.path.abspath(final_out), "mode": args.mode, "sizeKB": size_kb,
               "items": len(data.get("modules") or data.get("capabilities") or [])}
+    if lock_warn:
+        result["diagnostics"] = [lock_warn]
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json
           else f"[render_review] {args.mode} -> {args.out} ({size_kb} KB, {result['items']} items)")
     if args.open:

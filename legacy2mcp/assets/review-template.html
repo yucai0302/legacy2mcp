@@ -195,10 +195,20 @@ function updateStats(){
   $('#stats').innerHTML='批准 <b>'+a+'</b> · 打回 <b>'+r+'</b> · 待定 <b>'+(ds.length-a-r)+'</b>';
 }
 
-function download(name,obj){
-  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'});
+async function download(name,obj){
+  const text=JSON.stringify(obj,null,2);
+  if(window.showSaveFilePicker){
+    try{
+      const h=await showSaveFilePicker({suggestedName:name,
+        types:[{description:'JSON',accept:{'application/json':['.json']}}]});
+      const w=await h.createWritable();await w.write(text);await w.close();
+      toast('已保存 '+name+' —— 请确认保存在仓库的 .legacy2mcp/ 目录');return;
+    }catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  try{await navigator.clipboard.writeText(text);
+    toast('此环境不支持选择保存位置，已复制到剪贴板 —— 请粘贴保存为 '+name);}catch(e){}
+  const blob=new Blob([text],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
-  toast('已导出 '+name+' —— 请保存到仓库的 .legacy2mcp/ 目录');
 }
 
 function exportPlan(){
