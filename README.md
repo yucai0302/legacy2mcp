@@ -1,71 +1,74 @@
 # legacy2mcp
 
-**把人类工程师手搓的存量业务系统，改造成 AI 可以丝滑调用的 MCP / Tools。**
+**[English](README.md)** | **[简体中文](README.zh-CN.md)**
 
-一个装进主流 coding agent（Claude Code / Codex / OpenCode / CodeBuddy / Cursor / Trae / Qoder …）的 Agent Skill：它读取遗留项目仓库，**分模块**理解业务功能，产出带源码出处的可视化评审页，人类确认后自动生成独立的 MCP 适配层项目。
+**Turn hand-crafted legacy business systems into MCP / Tools that AI can call fluently.**
+
+An Agent Skill that plugs into mainstream coding agents (Claude Code / Codex / OpenCode / CodeBuddy / Cursor / Trae / Qoder …). It reads a legacy repository, understands business functions **module by module**, produces a visual review page where every finding carries its source-code provenance, and — after human approval — generates a standalone MCP adapter project.
 
 ```
-勘察 → 模块地图(人选范围) → 能力抽取(接口/IO/判断逻辑/业务流) → 可视化Review(人批准) → 生成MCP Server → 验证交付
+Survey → Module Map (human picks scope) → Capability Extraction (APIs / IO / logic / flows)
+       → Visual Review (human approves) → Generate MCP Server → Verify & Deliver
 ```
 
-## 为什么
+## Why
 
-企业 AI 转型的共同堵点：AI 很聪明，但够不着那些跑了多年的老系统。每个系统都要做"二次改造"——把业务能力封装成 MCP/Tools 暴露出来。这个 skill 把改造过程变成一条**可验证、可回溯、人在回路**的流水线：
+The common bottleneck in enterprise AI adoption: AI is smart, but it can't reach those systems that have been running for years. Every system needs a "retrofit" — wrapping business capabilities into MCP/Tools. This skill turns the retrofit into a **verifiable, traceable, human-in-the-loop** pipeline:
 
-- **不吞全仓**：大型遗留系统几十万行，全部丢给 LLM 不现实。先建模块地图，人勾选范围，再逐模块精读。可接入 CodeGraph / Serena 等代码理解 MCP 进一步省 token（全本地、可选）。
-- **一切结论有出处**：每条能力（capability）携带 `file:lines + 符号名`，禁止编造接口和逻辑。
-- **两个人工闸门**：模块范围、能力清单+暴露方式，都由人确认后才往下走。
-- **可视化评审**：自包含单文件 HTML（仿 [Archify](https://github.com/tt-a1i/archify) 的交互体验）——模块树、能力卡片、输入输出表、判断逻辑清单、业务流程图、暴露方式选择，点"导出"即得改造计划 JSON。
-- **AI 提议、人类拍板**：MCP stdio / MCP HTTP / REST+OpenAPI / 进程内 tools，由 AI 按决策矩阵给建议和理由，人最终确认。
-- **类型化 IR + 原子校验**：全部中间产物是 JSON IR，校验器输出稳定诊断码和定点修复建议（同样致敬 Archify 的 validate→repair 流程）。
-- **默认零侵入**：生成的 MCP 适配层是独立项目，不改遗留系统一行代码。
+- **Never swallows the whole repo**: legacy systems run hundreds of thousands of lines — dumping them all into an LLM is unrealistic. Build a module map first, let a human pick the scope, then read module by module. Optionally plug in CodeGraph / Serena for further token savings (fully local, optional).
+- **Every conclusion has a source**: each capability carries `file:lines + symbol name`. Fabricated APIs and logic are forbidden.
+- **Two human gates**: module scope, and capability list + exposure method — both confirmed by a human before the pipeline moves on.
+- **Visual review**: a self-contained single-file HTML (interaction inspired by [Archify](https://github.com/tt-a1i/archify)) — module tree, capability cards, input/output tables, logic checklists, business flow diagrams, exposure selection. Click "Export" to get the retrofit plan JSON.
+- **AI proposes, human decides**: MCP stdio / MCP HTTP / REST+OpenAPI / in-process tools — the AI recommends per a decision matrix with rationale; the human has the final say.
+- **Typed IR + atomic validation**: all intermediate artifacts are JSON IR; the validator emits stable diagnostic codes with pinpoint fix suggestions (also a nod to Archify's validate→repair flow).
+- **Zero intrusion by default**: the generated MCP adapter is a standalone project — not a single line of the legacy system is modified.
 
-## 安装
+## Install
 
 ```bash
-# 方式一：skills CLI（上架后，自动适配 claude-code / codex / opencode / cursor）
-npx skills add <your-name>/legacy2mcp -g
+# Option 1: skills CLI (once published; auto-adapts to claude-code / codex / opencode / cursor)
+npx skills add yucai0302/legacy2mcp -g
 
-# 方式二：本仓库脚本（当前可用）
-git clone <repo> && cd legacy2mcp
-./install.sh                      # macOS/Linux：装到所有已检测到的 agent
+# Option 2: repo scripts (available now)
+git clone https://github.com/yucai0302/legacy2mcp.git && cd legacy2mcp
+./install.sh                      # macOS/Linux: installs to every detected agent
 .\install.ps1                     # Windows PowerShell
-.\install.ps1 -Agents codebuddy,claude-code   # 指定 agent
-.\install.ps1 -TargetDir D:\path  # 任意目录（Trae/Qoder 等）
+.\install.ps1 -Agents codebuddy,claude-code   # pick specific agents
+.\install.ps1 -TargetDir D:\path  # any directory (Trae / Qoder etc.)
 ```
 
-各 agent 的 skills 目录：`~/.claude/skills`（Claude Code）、`~/.agents/skills`（Codex）、`~/.config/opencode/skills`（OpenCode）、`~/.workbuddy/skills`（CodeBuddy/WorkBuddy）、`~/.cursor/skills`（Cursor）。
+Skills directories per agent: `~/.claude/skills` (Claude Code), `~/.agents/skills` (Codex), `~/.config/opencode/skills` (OpenCode), `~/.workbuddy/skills` (CodeBuddy/WorkBuddy), `~/.cursor/skills` (Cursor).
 
-## 使用
+## Usage
 
-在你的遗留系统仓库根目录打开 agent，说：
+Open your agent at the root of your legacy repository and say:
 
-> 用 legacy2mcp 改造这个仓库，先出模块地图给我选。
+> Use legacy2mcp to retrofit this repo — start with the module map so I can pick the scope.
 
-然后跟着流水线走：在弹出的 `map.html` 里勾选模块 → agent 逐模块抽取能力 → 在 `review.html` 里逐条批准/打回、确认暴露方式 → 导出 `retrofit-plan.json` → agent 生成 `mcp-adapter/` 并自检交付。
+Then follow the pipeline: tick modules in the `map.html` that pops up → the agent extracts capabilities module by module → approve/reject each capability and confirm exposure methods in `review.html` → export `retrofit-plan.json` → the agent generates `mcp-adapter/` and self-verifies before delivery.
 
-## 目录结构
+## Repo Layout
 
 ```
-legacy2mcp/            # skill 本体（安装时整个被复制）
-├── SKILL.md           # 流水线主指令（P0~P5）
-├── references/        # 操作手册 / 代码理解工具栈 / 模块精读法 / 暴露决策矩阵 / MCP 模式
-├── schemas/           # 四份 IR 的 JSON Schema
-├── scripts/           # repo_scan / validate_ir / render_review / scaffold_mcp（零依赖 Python3）
-└── assets/            # 自包含交互评审页模板
+legacy2mcp/            # the skill itself (copied as a whole on install)
+├── SKILL.md           # pipeline master instructions (P0~P5)
+├── references/        # ops manual / code-understanding stack / module reading / exposure matrix / MCP patterns
+├── schemas/           # JSON Schemas for all four IRs
+├── scripts/           # repo_scan / validate_ir / render_review / scaffold_mcp (zero-dependency Python 3)
+└── assets/            # self-contained interactive review page template
 install.sh / install.ps1
 ```
 
-## 代码理解工具（可选增强）
+## Code-Understanding Tools (optional enhancements)
 
-| 工具 | 用途 | 许可 |
+| Tool | Purpose | License |
 |---|---|---|
-| [CodeGraph](https://github.com/...) | 本地代码图谱：调用链、影响面 | MIT |
-| [Serena](https://github.com/oraios/serena) | LSP 符号级精读，省 80% token | MIT |
-| jcodemunch-mcp | tree-sitter 摘要压缩 | 商用注意 |
-| ast-grep | 结构模式批量检索 | MIT |
+| CodeGraph | Local code graph: call chains, impact analysis | MIT |
+| [Serena](https://github.com/oraios/serena) | LSP symbol-level reading, ~80% token savings | MIT |
+| jcodemunch-mcp | tree-sitter summary compression | check commercial terms |
+| ast-grep | Structural pattern search at scale | MIT |
 
-都不装也能走完全流程（内置零依赖扫描器 + grep 兜底）。详见 `legacy2mcp/references/code-understanding.md`。
+The pipeline works end-to-end without any of them (built-in zero-dependency scanner + grep fallback). See `legacy2mcp/references/code-understanding.md`.
 
 ## License
 
