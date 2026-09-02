@@ -23,9 +23,18 @@ aside h3{font-size:12px;color:var(--ink2);margin:8px 0 6px;text-transform:upperc
 .moditem:hover,.moditem.active{background:var(--chip)}
 .moditem .cnt{margin-left:auto;font-size:11px;color:var(--ink2)}
 #content{flex:1;min-width:0}
+#col{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+#batchBar{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;position:sticky;top:64px;z-index:5;font-size:13px}
+#batchBar .lbl{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#batchBar input[type=checkbox]{width:16px;height:16px;accent-color:var(--brand);cursor:pointer}
+#batchBar select{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:13px}
+#batchBar .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
 .card.rejected{opacity:.55}
 .card h2{font-size:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card h2 .ckName{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-width:0}
+.card h2 .ckName input{width:16px;height:16px;accent-color:var(--brand);cursor:pointer;flex:none}
+.card h2 .ckName span{word-break:break-word}
 .badge{font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
 .b-read-only{background:#dcfce7;color:#166534}.b-low-write{background:#fef9c3;color:#854d0e}.b-high-write{background:#fee2e2;color:#991b1b}
 .b-high{background:#dcfce7;color:#166534}.b-medium{background:#fef9c3;color:#854d0e}.b-low{background:#fee2e2;color:#991b1b}
@@ -70,7 +79,27 @@ ul.logic li .ls{font-family:var(--mono);font-size:11px;color:var(--ink2)}
 </header>
 <main>
   <aside id="side"></aside>
-  <div id="content"></div>
+  <div id="col">
+    <div id="batchBar">
+      <label class="lbl"><input type="checkbox" id="batchSelAll"><span>全选可见</span></label>
+      <button id="batchInvert">反选</button>
+      <button id="batchClear">清空</button>
+      <span class="sep"></span>
+      <button class="btn-ok" data-batch-act="approved">✓ 批量批准</button>
+      <button class="btn-no" data-batch-act="rejected">✗ 批量打回</button>
+      <label class="lbl">暴露方式
+        <select id="batchExp">
+          <option value="">—— 应用到勾选项 ——</option>
+          <option value="mcp-stdio">MCP stdio（本机试点）</option>
+          <option value="mcp-http">MCP HTTP（团队共享）</option>
+          <option value="rest-openapi">REST+OpenAPI（网关治理）</option>
+          <option value="in-process">进程内 tools</option>
+        </select>
+      </label>
+      <button class="primary" data-batch-act="exposure">应用</button>
+    </div>
+    <div id="content"></div>
+  </div>
 </main>
 <div class="toast" id="toast"></div>
 <script>
@@ -139,7 +168,7 @@ function capCard(c){
   let expOpts='';
   Object.keys(EXP).forEach(k=>{expOpts+='<option value="'+k+'"'+(st.exposure===k?' selected':'')+'>'+EXP[k]+'</option>'});
   return '<section class="card'+(st.decision==='rejected'?' rejected':'')+'" id="cap-'+esc(c.id)+'" data-module="'+esc(c.module)+'">'+
-    '<h2>'+esc(c.name)+
+    '<h2><label class="ckName"><input type="checkbox" class="selBox" data-id="'+esc(c.id)+'"><span>'+esc(c.name)+'</span></label>'+
       ' <span class="badge b-'+esc(c.risk)+'">'+esc(RISK[c.risk]||c.risk)+'</span>'+
       ' <span class="badge b-'+esc(c.confidence)+'">'+esc(CONF[c.confidence]||c.confidence)+'</span>'+
       ' <span class="badge b-status">'+esc(c.module)+'</span></h2>'+
@@ -171,16 +200,19 @@ function renderCapabilities(){
   Object.keys(mods).forEach(m=>{side+='<div class="moditem" data-m="'+esc(m)+'">'+esc(m)+'<span class="cnt">'+mods[m].length+'</span></div>'});
   $('#side').innerHTML=side;
   $('#content').innerHTML=caps.map(capCard).join('');
+  $('#batchBar').style.display='flex';wireBatchBar();refreshBatchMaster();
   updateStats();
   $('#side').addEventListener('click',e=>{const it=e.target.closest('.moditem');if(!it)return;
     document.querySelectorAll('.moditem').forEach(x=>x.classList.remove('active'));it.classList.add('active');
-    const m=it.dataset.m;document.querySelectorAll('.card').forEach(cd=>{cd.style.display=(m==='*'||cd.dataset.module===m)?'':'none'})});
+    const m=it.dataset.m;document.querySelectorAll('.card').forEach(cd=>{cd.style.display=(m==='*'||cd.dataset.module===m)?'':'none'});
+    refreshBatchMaster()});
   $('#content').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
     const st=state.decisions[b.dataset.id];st.decision=b.dataset.act;
     const card=b.closest('.card');
     card.querySelectorAll('.btn-ok,.btn-no').forEach(x=>x.classList.remove('on'));b.classList.add('on');
     card.classList.toggle('rejected',st.decision==='rejected');updateStats()});
   $('#content').addEventListener('change',e=>{
+    if(e.target.classList.contains('selBox'))return refreshBatchMaster();
     if(e.target.classList.contains('expSel'))state.decisions[e.target.dataset.id].exposure=e.target.value;
     if(e.target.classList.contains('tnInput'))state.decisions[e.target.dataset.id].toolName=e.target.value.trim();
     if(e.target.classList.contains('cmInput'))state.decisions[e.target.dataset.id].comment=e.target.value;
@@ -193,6 +225,49 @@ function updateStats(){
   const ds=Object.values(state.decisions);
   const a=ds.filter(d=>d.decision==='approved').length,r=ds.filter(d=>d.decision==='rejected').length;
   $('#stats').innerHTML='批准 <b>'+a+'</b> · 打回 <b>'+r+'</b> · 待定 <b>'+(ds.length-a-r)+'</b>';
+}
+
+/* —— 批量操作：勾选范围 = 当前模块筛选下可见卡片 —— */
+function visibleCards(){return Array.from(document.querySelectorAll('#content .card')).filter(cd=>cd.style.display!=='none')}
+function visibleCbs(){return visibleCards().map(cd=>cd.querySelector('.selBox')).filter(Boolean)}
+function checkedCbs(){return visibleCbs().filter(cb=>cb.checked)}
+function refreshBatchMaster(){
+  const cbs=visibleCbs(),m=$('#batchSelAll');
+  if(!cbs.length){m.checked=false;m.indeterminate=false;m.disabled=true;return}
+  const n=cbs.filter(cb=>cb.checked).length;m.disabled=false;
+  m.checked=(n===cbs.length);m.indeterminate=(n>0&&n<cbs.length);
+}
+function batchDecision(act){
+  const cbs=checkedCbs();
+  if(!cbs.length){toast('先勾选要批量操作的能力');return}
+  cbs.forEach(cb=>{
+    const st=state.decisions[cb.dataset.id];st.decision=act;
+    const card=cb.closest('.card');
+    card.querySelectorAll('.btn-ok,.btn-no').forEach(x=>x.classList.remove('on'));
+    card.querySelector(act==='approved'?'.btn-ok':'.btn-no').classList.add('on');
+    card.classList.toggle('rejected',act==='rejected');
+  });
+  updateStats();toast((act==='approved'?'已批量批准 ':'已批量打回 ')+cbs.length+' 条能力');refreshBatchMaster();
+}
+function batchExposure(){
+  const v=$('#batchExp').value,cbs=checkedCbs();
+  if(!v){toast('先选择要应用的暴露方式');return}
+  if(!cbs.length){toast('先勾选要批量操作的能力');return}
+  cbs.forEach(cb=>{
+    const st=state.decisions[cb.dataset.id];st.exposure=v;
+    const sel=cb.closest('.card').querySelector('.expSel');
+    if(sel)sel.value=v;
+  });
+  updateStats();toast('已为 '+cbs.length+' 条能力设置暴露方式：'+EXP[v]);refreshBatchMaster();
+}
+function wireBatchBar(){
+  const bar=$('#batchBar');if(!bar||bar.dataset.wired)return;bar.dataset.wired='1';
+  $('#batchSelAll').addEventListener('change',()=>{visibleCbs().forEach(cb=>cb.checked=$('#batchSelAll').checked);refreshBatchMaster()});
+  $('#batchInvert').addEventListener('click',()=>{visibleCbs().forEach(cb=>cb.checked=!cb.checked);refreshBatchMaster()});
+  $('#batchClear').addEventListener('click',()=>{visibleCbs().forEach(cb=>cb.checked=false);refreshBatchMaster()});
+  bar.querySelector('[data-batch-act="approved"]').addEventListener('click',()=>batchDecision('approved'));
+  bar.querySelector('[data-batch-act="rejected"]').addEventListener('click',()=>batchDecision('rejected'));
+  bar.querySelector('[data-batch-act="exposure"]').addEventListener('click',batchExposure);
 }
 
 async function download(name,obj){
@@ -222,6 +297,7 @@ function exportPlan(){
 }
 
 function renderMap(){
+  $('#batchBar').style.display='none';
   $('#sub').textContent='模块地图 —— 勾选本次要改造的模块（建议首期 1~3 个），然后导出';
   $('#exportBtn').textContent='⬇ 导出模块选择 module-map.json';
   const mods=D.data.modules||[];
