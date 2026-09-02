@@ -15,8 +15,6 @@ import sys
 
 PY_TYPES = {"string": "str", "number": "float", "integer": "int", "boolean": "bool",
             "array": "list", "object": "dict"}
-TS_TYPES = {"string": "string", "number": "number", "integer": "number", "boolean": "boolean",
-            "array": "unknown[]", "object": "Record<string, unknown>"}
 
 
 def snake(s):

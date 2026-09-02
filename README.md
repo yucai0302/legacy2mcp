@@ -64,6 +64,15 @@ Open your agent at the root of your legacy repository and say:
 
 Then follow the pipeline: tick modules in the `map.html` that pops up → the agent extracts capabilities module by module → approve/reject each capability and confirm exposure methods in `review.html` → export `retrofit-plan.json` → the agent generates `mcp-adapter/` and self-verifies before delivery.
 
+## Examples
+
+A demo workspace ships in `examples/`: sample IRs (`module-map.json`, `capabilities.json`, `retrofit-plan.json`), a demo order system, and scaffold-generated MCP adapter samples. `map.html` and `review.html` are render artifacts — regenerate them from the IRs any time with:
+
+```bash
+python legacy2mcp/scripts/render_review.py --mode map examples/module-map.json --out examples/map.html
+python legacy2mcp/scripts/render_review.py --mode capabilities examples/capabilities.json --out examples/review.html
+```
+
 ## Repo Layout
 
 ```

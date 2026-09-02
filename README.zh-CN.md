@@ -64,6 +64,15 @@ git clone https://github.com/yucai0302/legacy2mcp.git && cd legacy2mcp
 
 然后跟着流水线走：在弹出的 `map.html` 里勾选模块 → agent 逐模块抽取能力 → 在 `review.html` 里逐条批准/打回、确认暴露方式 → 导出 `retrofit-plan.json` → agent 生成 `mcp-adapter/` 并自检交付。
 
+## 示例
+
+`examples/` 目录随仓库附带一个演示工作区：示例 IR（`module-map.json`、`capabilities.json`、`retrofit-plan.json`）、演示订单系统，以及 scaffold 生成的 MCP 适配层示例。`map.html` 与 `review.html` 是渲染产物，可随时从 IR 重新生成：
+
+```bash
+python legacy2mcp/scripts/render_review.py --mode map examples/module-map.json --out examples/map.html
+python legacy2mcp/scripts/render_review.py --mode capabilities examples/capabilities.json --out examples/review.html
+```
+
 ## 目录结构
 
 ```
