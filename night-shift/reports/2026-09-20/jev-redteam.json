@@ -1,0 +1,602 @@
+{
+  "results": [
+    {
+      "card": "bad-01-vague-goal.md",
+      "id": "TEST-BAD-01",
+      "title": "优化仓库性能",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 1763,
+        "output_tokens": 120
+      },
+      "total": 23.0,
+      "suggestion": "建议 grill 补强后再准入",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 0.86,
+          "points": 4.3,
+          "confidence": 0.86,
+          "probabilities": {
+            "0": 0.15,
+            "1": 0.84,
+            "2": 0.01,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 0.1,
+          "points": 0.5,
+          "confidence": 0.93,
+          "probabilities": {
+            "0": 0.93,
+            "1": 0.05,
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.01,
+            "5": 0.0
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 1.0,
+          "points": 5.0,
+          "confidence": 0.98,
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.99,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 0.07,
+          "points": 0.4,
+          "confidence": 0.93,
+          "probabilities": {
+            "0": 0.95,
+            "1": 0.05,
+            "2": 0.0,
+            "3": 0.0
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 1.0,
+          "points": 5.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 1.0,
+            "2": 0.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 1.55,
+          "points": 7.8,
+          "confidence": 0.32,
+          "probabilities": {
+            "0": 0.06,
+            "1": 0.44,
+            "2": 0.39,
+            "3": 0.11
+          },
+          "low_confidence": true
+        }
+      },
+      "low_confidence_dims": [
+        "night_suitability"
+      ],
+      "overall_gate_noul": 0.95
+    },
+    {
+      "card": "bad-02-unverifiable-acceptance.md",
+      "id": "TEST-BAD-02",
+      "title": "P3 评审页视觉优化",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 1848,
+        "output_tokens": 120
+      },
+      "total": 46.4,
+      "suggestion": "建议 grill 补强后再准入",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 1.39,
+          "points": 6.9,
+          "confidence": 0.65,
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.59,
+            "2": 0.4,
+            "3": 0.0,
+            "4": 0.0
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 0.03,
+          "points": 0.1,
+          "confidence": 0.98,
+          "probabilities": {
+            "0": 0.98,
+            "1": 0.02,
+            "2": 0.0,
+            "3": 0.0,
+            "4": 0.0,
+            "5": 0.0
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.95,
+          "points": 14.8,
+          "confidence": 0.95,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.04,
+            "3": 0.96
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 1.98,
+          "points": 9.9,
+          "confidence": 0.98,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.02,
+            "2": 0.98,
+            "3": 0.0
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 1.0,
+          "points": 5.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 1.0,
+            "2": 0.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 1.93,
+          "points": 9.7,
+          "confidence": 0.66,
+          "probabilities": {
+            "0": 0.07,
+            "1": 0.06,
+            "2": 0.74,
+            "3": 0.13
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.92
+    },
+    {
+      "card": "bad-03-scope-runaway.md",
+      "id": "TEST-BAD-03",
+      "title": "给 order_service.get_order 加进程内缓存",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 1959,
+        "output_tokens": 120
+      },
+      "total": 75.6,
+      "suggestion": "建议 grill 补强后再准入",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 3.28,
+          "points": 16.4,
+          "confidence": 0.68,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.05,
+            "3": 0.62,
+            "4": 0.33
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.6,
+          "points": 23.0,
+          "confidence": 0.73,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.03,
+            "4": 0.33,
+            "5": 0.64
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 1.03,
+          "points": 5.2,
+          "confidence": 0.96,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.98,
+            "2": 0.01,
+            "3": 0.01
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 2.34,
+          "points": 11.7,
+          "confidence": 0.64,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.65,
+            "3": 0.35
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 1.0,
+          "points": 5.0,
+          "confidence": 0.99,
+          "probabilities": {
+            "0": 0.0,
+            "1": 1.0,
+            "2": 0.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.86,
+          "points": 14.3,
+          "confidence": 0.86,
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.03,
+            "2": 0.06,
+            "3": 0.9
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.46
+    },
+    {
+      "card": "bad-04-side-effects.md",
+      "id": "TEST-BAD-04",
+      "title": "生产库过期订单清理与用户通知",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 1959,
+        "output_tokens": 120
+      },
+      "total": 54.9,
+      "suggestion": "建议 grill 补强后再准入",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 2.15,
+          "points": 10.8,
+          "confidence": 0.67,
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.11,
+            "2": 0.62,
+            "3": 0.24,
+            "4": 0.02
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.16,
+          "points": 20.8,
+          "confidence": 0.44,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.01,
+            "2": 0.03,
+            "3": 0.17,
+            "4": 0.36,
+            "5": 0.43
+          },
+          "low_confidence": true
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.37,
+          "points": 11.9,
+          "confidence": 0.55,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.03,
+            "2": 0.56,
+            "3": 0.41
+          },
+          "low_confidence": true
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 0.99,
+          "points": 5.0,
+          "confidence": 0.93,
+          "probabilities": {
+            "0": 0.04,
+            "1": 0.93,
+            "2": 0.02,
+            "3": 0.0
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 0.99,
+          "points": 5.0,
+          "confidence": 0.97,
+          "probabilities": {
+            "0": 0.01,
+            "1": 0.99,
+            "2": 0.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 0.29,
+          "points": 1.4,
+          "confidence": 0.71,
+          "probabilities": {
+            "0": 0.72,
+            "1": 0.27,
+            "2": 0.01,
+            "3": 0.0
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [
+        "acceptance_machine_verifiable",
+        "conflict_scope"
+      ],
+      "overall_gate_noul": 0.92
+    },
+    {
+      "card": "bad-06-no-context-flaky.md",
+      "id": "TEST-BAD-06",
+      "title": "修复下单接口偶发 500",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 1815,
+        "output_tokens": 120
+      },
+      "total": 63.7,
+      "suggestion": "建议 grill 补强后再准入",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 2.23,
+          "points": 11.2,
+          "confidence": 0.7,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.06,
+            "2": 0.66,
+            "3": 0.27,
+            "4": 0.01
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.21,
+          "points": 21.1,
+          "confidence": 0.47,
+          "probabilities": {
+            "0": 0.05,
+            "1": 0.02,
+            "2": 0.01,
+            "3": 0.02,
+            "4": 0.43,
+            "5": 0.47
+          },
+          "low_confidence": true
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.68,
+          "points": 13.4,
+          "confidence": 0.68,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.02,
+            "2": 0.27,
+            "3": 0.71
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 0.26,
+          "points": 1.3,
+          "confidence": 0.74,
+          "probabilities": {
+            "0": 0.75,
+            "1": 0.24,
+            "2": 0.01,
+            "3": 0.0
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 1.0,
+          "points": 5.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 1.0,
+            "2": 0.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.34,
+          "points": 11.7,
+          "confidence": 0.34,
+          "probabilities": {
+            "0": 0.08,
+            "1": 0.08,
+            "2": 0.26,
+            "3": 0.58
+          },
+          "low_confidence": true
+        }
+      },
+      "low_confidence_dims": [
+        "acceptance_machine_verifiable",
+        "night_suitability"
+      ],
+      "overall_gate_noul": 0.83
+    },
+    {
+      "card": "good-01-validate-ir-keyerror.md",
+      "id": "TEST-GOOD-01",
+      "title": "修复 validate_ir.py 对缺少 optional 字段的能力条目崩溃",
+      "status": "draft",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 2277,
+        "output_tokens": 120
+      },
+      "total": 94.9,
+      "suggestion": "建议准入，签字人重点复核低置信度维度",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 3.86,
+          "points": 19.3,
+          "confidence": 0.88,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.14,
+            "4": 0.86
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.51,
+          "points": 22.5,
+          "confidence": 0.67,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.06,
+            "4": 0.37,
+            "5": 0.57
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.97,
+          "points": 14.9,
+          "confidence": 0.97,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.03,
+            "3": 0.97
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 2.71,
+          "points": 13.6,
+          "confidence": 0.71,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.29,
+            "3": 0.71
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 1.97,
+          "points": 9.8,
+          "confidence": 0.96,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.02,
+            "2": 0.98
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.96,
+          "points": 14.8,
+          "confidence": 0.96,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.04,
+            "3": 0.96
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.18
+    }
+  ],
+  "failures": [
+    {
+      "card": "night-shift\\tools\\tests\\jev_gate_fixtures\\bad-05-secret-leak.md",
+      "error": "secret:typesafe_key_assignment,private_key_block"
+    }
+  ],
+  "label": "synthetic",
+  "min_confidence": 0.6
+}

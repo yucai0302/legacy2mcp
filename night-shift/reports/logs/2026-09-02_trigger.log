@@ -1,0 +1,9 @@
+'claude' ²»ÊÇÄÚ²¿»òÍâ²¿ÃüÁî£¬Ò²²»ÊÇ¿ÉÔËĞĞµÄ³ÌĞò
+»òÅú´¦ÀíÎÄ¼ş¡£
+
+===== 2026-09-02T19:08:01 trigger start =====
+enabled=True  dry_run=False
+window=19:08~07:00  now=19:08  in_window=True
+queue_freeze_time=18:00  max_parallel=4
+agent_command=claude -p "æ‰§è¡Œ night-shift å¤œé—´é˜Ÿåˆ—ã€‚å…ˆè¯» night-shift/FLOW.mdã€CONTRACT.mdã€GUARDRAILS.mdã€BUDGET.mdã€SCHEDULING.mdï¼ŒæŒ‰ night-runner æµç¨‹è·‘å®Œ queue/ ä¸­æ‰€æœ‰ approved ä»»åŠ¡å¡å¹¶äº§å‡ºæ™¨é—´æŠ¥å‘Šã€‚"
+===== exit code 1 =====

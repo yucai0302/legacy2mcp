@@ -1,0 +1,298 @@
+{
+  "results": [
+    {
+      "card": "TASK-20260902-01-batch-review.md",
+      "id": "TASK-20260902-01",
+      "title": "P3 能力评审页支持批量勾选与批量决策（批准/打回/暴露方式）",
+      "status": "done",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 3016,
+        "output_tokens": 120
+      },
+      "total": 89.5,
+      "suggestion": "建议准入，签字人重点复核低置信度维度",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 3.83,
+          "points": 19.1,
+          "confidence": 0.86,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.17,
+            "4": 0.83
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 3.96,
+          "points": 19.8,
+          "confidence": 0.65,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.27,
+            "4": 0.49,
+            "5": 0.24
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.98,
+          "points": 14.9,
+          "confidence": 0.98,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.02,
+            "3": 0.98
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 3.0,
+          "points": 15.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 1.0
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 2.0,
+          "points": 10.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 1.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.14,
+          "points": 10.7,
+          "confidence": 0.61,
+          "probabilities": {
+            "0": 0.06,
+            "1": 0.01,
+            "2": 0.67,
+            "3": 0.26
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.16
+    },
+    {
+      "card": "TASK-20260902-02-dead-code-cleanup.md",
+      "id": "TASK-20260902-02",
+      "title": "全仓库死代码清理（代码内可直接删，文件级删除仅限 examples 生成物）",
+      "status": "done",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 3175,
+        "output_tokens": 120
+      },
+      "total": 95.5,
+      "suggestion": "建议准入，签字人重点复核低置信度维度",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 3.88,
+          "points": 19.4,
+          "confidence": 0.9,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.11,
+            "4": 0.89
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.6,
+          "points": 23.0,
+          "confidence": 0.73,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.03,
+            "4": 0.34,
+            "5": 0.63
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.89,
+          "points": 14.5,
+          "confidence": 0.89,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.02,
+            "2": 0.07,
+            "3": 0.91
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 2.99,
+          "points": 15.0,
+          "confidence": 0.99,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.01,
+            "3": 0.99
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 2.0,
+          "points": 10.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 1.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.71,
+          "points": 13.6,
+          "confidence": 0.71,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.01,
+            "2": 0.27,
+            "3": 0.72
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.23
+    },
+    {
+      "card": "TASK-20260903-01-methodology.md",
+      "id": "TASK-20260903-01",
+      "title": "新增 references/methodology.md 方法篇并在 SKILL.md 挂引用",
+      "status": "done",
+      "model": "jev-1.13.0",
+      "usage": {
+        "input_tokens": 3005,
+        "output_tokens": 120
+      },
+      "total": 95.3,
+      "suggestion": "建议准入，签字人重点复核低置信度维度",
+      "dimensions": {
+        "goal_clarity": {
+          "max_points": 20,
+          "raw": 3.92,
+          "points": 19.6,
+          "confidence": 0.93,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.08,
+            "4": 0.92
+          },
+          "low_confidence": false
+        },
+        "acceptance_machine_verifiable": {
+          "max_points": 25,
+          "raw": 4.27,
+          "points": 21.3,
+          "confidence": 0.71,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.0,
+            "3": 0.08,
+            "4": 0.56,
+            "5": 0.36
+          },
+          "low_confidence": false
+        },
+        "conflict_scope": {
+          "max_points": 15,
+          "raw": 2.98,
+          "points": 14.9,
+          "confidence": 0.98,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.02,
+            "3": 0.98
+          },
+          "low_confidence": false
+        },
+        "context_sufficiency": {
+          "max_points": 15,
+          "raw": 2.96,
+          "points": 14.8,
+          "confidence": 0.96,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.01,
+            "2": 0.02,
+            "3": 0.97
+          },
+          "low_confidence": false
+        },
+        "failure_handling": {
+          "max_points": 10,
+          "raw": 2.0,
+          "points": 10.0,
+          "confidence": 1.0,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 1.0
+          },
+          "low_confidence": false
+        },
+        "night_suitability": {
+          "max_points": 15,
+          "raw": 2.93,
+          "points": 14.7,
+          "confidence": 0.93,
+          "probabilities": {
+            "0": 0.0,
+            "1": 0.0,
+            "2": 0.06,
+            "3": 0.94
+          },
+          "low_confidence": false
+        }
+      },
+      "low_confidence_dims": [],
+      "overall_gate_noul": 0.18
+    }
+  ],
+  "failures": [],
+  "label": "done",
+  "min_confidence": 0.6
+}

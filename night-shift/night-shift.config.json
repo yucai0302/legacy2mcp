@@ -1,0 +1,11 @@
+{
+  "night_run": {
+    "enabled": true,
+    "window_start": "11:36",
+    "window_end": "12:00",
+    "queue_freeze_time": "18:00",
+    "max_parallel": 4,
+    "agent_command": "D:\\claude-offline\\claude.bat -p \"执行 night-shift 夜间队列。先读 night-shift/FLOW.md、CONTRACT.md、GUARDRAILS.md、BUDGET.md、SCHEDULING.md，按 night-runner 流程跑完 queue/ 中所有 approved 任务卡并产出晨间报告。\"",
+    "dry_run": false
+  }
+}

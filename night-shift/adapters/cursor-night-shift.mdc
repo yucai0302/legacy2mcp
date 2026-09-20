@@ -1,0 +1,27 @@
+---
+description: night-shift 昼夜分工执行协议约束（夜间批量执行与白天需求澄清）
+globs:
+alwaysApply: true
+---
+
+# night-shift 协议
+
+本仓库接入 night-shift 协议，约束层 `night-shift/` 目录是唯一事实源。
+
+## 夜间批量执行（night-runner 模式）
+
+当用户要求执行 `night-shift/queue/` 中的任务卡时：
+
+- 执行前必读 `night-shift/CONTRACT.md`、`GUARDRAILS.md`、`BUDGET.md`
+- 只执行 `status: approved` 的任务卡，调度规则见 `SCHEDULING.md`
+- 严格限制在任务卡 `conflict_scope` 内改动；需求模糊标记 blocked，禁止猜测意图
+- 失败即停：门禁不过/触发边界/预算耗尽 → 停止 + 写报告到 `night-shift/reports/`
+- 产出走独立分支 `night/<task-id>`，禁止直接提交主干
+
+## 白天需求澄清（spec-grill 模式）
+
+当用户要求澄清或评审需求时，按 `night-shift/SPEC_GRILL.md` 执行：
+
+- 用户提供了需求文档 → red-team 挑刺模式：找漏洞、边缘 case、矛盾点
+- 用户只有一句话需求 → 追问模式：逐条逼问直至能写出合格任务卡
+- 产出按 `night-shift/templates/TASK_CARD.md` 生成任务卡并填 DoR 评分，< 80 分明确告知缺口

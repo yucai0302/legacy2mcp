@@ -1,0 +1,46 @@
+ϵͳ�Ҳ���ָ����·����
+
+===== 2026-09-03T11:36:01 trigger start =====
+enabled=True  dry_run=False
+window=11:36~12:00  now=11:36  in_window=True
+queue_freeze_time=18:00  max_parallel=4
+agent_command="D:\claude-off\claude.bat" -p "执行 night-shift 夜间队列。先读 night-shift/FLOW.md、CONTRACT.md、GUARDRAILS.md、BUDGET.md、SCHEDULING.md，按 night-runner 流程跑完 queue/ 中所有 approved 任务卡并产出晨间报告。"
+===== exit code 1 =====
+夜间队列已执行完成。要点如下：
+
+## 关键发现：重复执行风险（已规避）
+`queue/` 中只有 1 张 approved 任务卡，但它已被另一个 **headless night-runner** 接管——该进程由 `night_trigger.py --run --force` 启动（PID 420/50024/51408），在我介入前已把任务卡移入 `doing/`、写好 `_plan.md`、建好 worktree，并正在写入产物。我没有与它争抢同一 worktree（避免双重提交/文件竞争），改为**只读观察 + 独立验收**。
+
+## 执行结果：✅ done
+| 项 | 值 |
+|---|---|
+| 任务卡 | TASK-20260903-01 — 新增 `references/methodology.md` 方法篇并在 SKILL.md 挂引用 |
+| 分支 / commit | `night/TASK-20260903-01` @ `f95f12a`（base `552f213`） |
+| 改动 | `references/methodology.md`（+119 行）+ `SKILL.md` 索引首条引用（+1 行），两文件均在 conflict_scope 内 |
+| 归档 | `done/TASK-20260903-01/` |
+| 报告 | `reports/2026-09-03/TASK-20260903-01.md`、`reports/2026-09-03/_summary.md` |
+
+## 验收复核（我对 f95f12a 独立复跑）
+6/6 绿：
+1. `methodology.md` 存在且非空（12,534 B）✅
+2. 六个 H2 锚点齐全：`方法起源 / 核心原则 / 流水线全景 / 类型化 IR 与原子校验 / 常见误区 / 细分文档路由` ✅
+3. 7 个相对链接目标逐一存在，0 死链 ✅
+4. `SKILL.md` L119 命中 `references/methodology.md` 引用 ✅
+5. `git diff 552f213..HEAD` 仅两文件，无越界 ✅
+6. 代码块围栏 0（偶数）✅
+
+内容与既有 SKILL.md/workflow.md 无矛盾、无步骤级重复（以交叉引用路由代替照抄），符合任务卡「Why+全景」定位。
+
+## 留给白天人工的动作
+1. 通读 `methodology.md` 确认方法篇语气/深度够格当入口（机器校验管不到主观质量）。
+2. 确认 SKILL.md 索引把 methodology 置于 workflow.md 之前是否合适。
+3. 分支未 push 未合并，按报告建议 review 后合并进 `main`（单文件新增+单行插入，预计无冲突）。
+
+备注：headless runner 进程（PID 50024/51408/420）当前仍在进程表里但实质工作已完成（commit/归档/报告齐全），应会自行退出；如需清理可稍后确认。
+
+===== 2026-09-03T11:39:47 trigger start =====
+enabled=True  dry_run=False
+window=11:36~12:00  now=11:39  in_window=True
+queue_freeze_time=18:00  max_parallel=4
+agent_command=D:\claude-offline\claude.bat -p "执行 night-shift 夜间队列。先读 night-shift/FLOW.md、CONTRACT.md、GUARDRAILS.md、BUDGET.md、SCHEDULING.md，按 night-runner 流程跑完 queue/ 中所有 approved 任务卡并产出晨间报告。"
+===== exit code 0 =====
